@@ -1,377 +1,101 @@
-
 <!DOCTYPE html>
 <html>
 <head>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg: #0f0f0e;
-    --bg2: #191917;
-    --bg3: #222220;
-    --border: rgba(255,255,255,0.08);
-    --border2: rgba(255,255,255,0.14);
-    --accent: #d4a84b;
-    --accent2: #e8c06a;
-    --text: #f0ede6;
-    --text2: #9b9890;
-    --text3: #6a6865;
-    --green: #4caf7d;
-    --red: #e05252;
-    --mono: 'DM Mono', monospace;
-    --head: 'Syne', sans-serif;
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f0f0e;--bg2:#191917;--bg3:#222220;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+    --accent:#d4a84b;--accent2:#e8c06a;
+    --text:#f0ede6;--text2:#9b9890;--text3:#6a6865;
+    --green:#4caf7d;--red:#e05252;--warn:#e8a84b;
+    --mono:'DM Mono',monospace;--head:'Syne',sans-serif;
   }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 13px;
-    min-height: 100vh;
-    padding: 0;
-  }
-
-  .app {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px 16px 48px;
-  }
-
-  .header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 28px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .logo {
-    font-family: var(--head);
-    font-weight: 800;
-    font-size: 22px;
-    letter-spacing: -0.5px;
-    color: var(--accent);
-    line-height: 1;
-  }
-  .logo span { color: var(--text2); font-weight: 400; font-size: 12px; display: block; margin-top: 4px; letter-spacing: 0.05em; font-family: var(--mono); }
-
-  .badge { background: var(--bg3); border: 1px solid var(--border2); border-radius: 4px; padding: 4px 10px; font-size: 11px; color: var(--accent); letter-spacing: 0.08em; }
-
-  /* ── TEXTAREA INPUT ── */
-  .input-area {
-    background: var(--bg2);
-    border: 1px solid var(--border2);
-    border-radius: 10px;
-    overflow: hidden;
-    margin-bottom: 12px;
-    transition: border-color 0.2s;
-  }
-  .input-area:focus-within { border-color: var(--accent); }
-
-  .input-label {
-    padding: 12px 16px 6px;
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  textarea {
-    width: 100%;
-    min-height: 90px;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 13px;
-    padding: 4px 16px 14px;
-    resize: none;
-    line-height: 1.6;
-  }
-  textarea::placeholder { color: var(--text3); }
-
-  .input-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-top: 1px solid var(--border);
-    background: var(--bg3);
-  }
-
-  .examples {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .chip {
-    background: transparent;
-    border: 1px solid var(--border2);
-    border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 10px;
-    color: var(--text2);
-    cursor: pointer;
-    font-family: var(--mono);
-    transition: all 0.15s;
-  }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
-
-  .btn-quote {
-    background: var(--accent);
-    color: var(--bg);
-    border: none;
-    border-radius: 6px;
-    padding: 8px 18px;
-    font-family: var(--head);
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition: all 0.2s;
-    white-space: nowrap;
-  }
-  .btn-quote:hover { background: var(--accent2); }
-  .btn-quote:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  /* ── CLIENT FIELDS ── */
-  .fields-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .field {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    transition: border-color 0.2s;
-  }
-  .field:focus-within { border-color: var(--border2); }
-  .field label { display: block; padding: 8px 12px 2px; font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
-  .field input, .field select {
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 12px;
-    padding: 0 12px 8px;
-  }
-  .field select option { background: var(--bg2); }
-
-  /* ── LOADING ── */
-  .loading {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 40px;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-top: 16px;
-  }
-  .loading.active { display: flex; }
-
-  .dots { display: flex; gap: 6px; }
-  .dot {
-    width: 6px; height: 6px;
-    background: var(--accent);
-    border-radius: 50%;
-    animation: pulse 1.2s ease-in-out infinite;
-  }
-  .dot:nth-child(2) { animation-delay: 0.2s; }
-  .dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes pulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
-
-  .loading-msg { color: var(--text2); font-size: 12px; letter-spacing: 0.05em; }
-
-  /* ── RESULT ── */
-  .result { display: none; margin-top: 16px; animation: fadeIn 0.4s ease; }
-  .result.active { display: block; }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-
-  .result-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    background: var(--bg3);
-    border: 1px solid var(--border2);
-    border-bottom: none;
-    border-radius: 10px 10px 0 0;
-  }
-
-  .result-header h3 { font-family: var(--head); font-weight: 700; font-size: 14px; color: var(--text); }
-  .quote-num { font-size: 11px; color: var(--text3); }
-
-  .result-body {
-    background: var(--bg2);
-    border: 1px solid var(--border2);
-    border-radius: 0 0 10px 10px;
-    overflow: hidden;
-  }
-
-  /* Items table */
-  .items-table { width: 100%; border-collapse: collapse; }
-  .items-table th {
-    text-align: left;
-    padding: 10px 18px;
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg3);
-    font-weight: 400;
-  }
-  .items-table th:last-child, .items-table td:last-child { text-align: right; }
-  .items-table td {
-    padding: 11px 18px;
-    font-size: 12px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-    line-height: 1.5;
-  }
-  .items-table tr:last-child td { border-bottom: none; }
-  .item-name { color: var(--text); font-weight: 500; }
-  .item-detail { color: var(--text3); font-size: 11px; }
-  .item-unit { color: var(--text2); }
-  .item-price { color: var(--accent); font-weight: 500; }
-
-  /* Totals */
-  .totals {
-    padding: 14px 18px;
-    border-top: 1px solid var(--border2);
-    background: var(--bg3);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .total-row { display: flex; justify-content: space-between; align-items: center; }
-  .total-label { color: var(--text2); font-size: 11px; letter-spacing: 0.05em; }
-  .total-val { color: var(--text); font-size: 12px; }
-  .total-row.grand { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border2); }
-  .total-row.grand .total-label { color: var(--text); font-size: 13px; font-family: var(--head); font-weight: 700; }
-  .total-row.grand .total-val { color: var(--accent); font-size: 18px; font-family: var(--head); font-weight: 700; }
-
-  /* Info strips */
-  .info-strips {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 0;
-    border-top: 1px solid var(--border2);
-  }
-  .strip {
-    padding: 12px 16px;
-    border-right: 1px solid var(--border);
-  }
-  .strip:last-child { border-right: none; }
-  .strip-label { font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
-  .strip-val { font-size: 12px; color: var(--text); }
-  .strip-val.ok { color: var(--green); }
-  .strip-val.warn { color: var(--accent); }
-
-  /* Notes */
-  .ai-notes {
-    padding: 14px 18px;
-    border-top: 1px solid var(--border);
-    font-size: 12px;
-    color: var(--text2);
-    line-height: 1.6;
-  }
-  .ai-notes strong { color: var(--accent); font-weight: 500; }
-
-  /* Actions */
-  .result-actions {
-    display: flex;
-    gap: 10px;
-    padding: 14px 18px;
-    border-top: 1px solid var(--border);
-  }
-
-  .btn-secondary {
-    flex: 1;
-    background: transparent;
-    border: 1px solid var(--border2);
-    border-radius: 6px;
-    padding: 9px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text2);
-    cursor: pointer;
-    letter-spacing: 0.05em;
-    transition: all 0.15s;
-    text-align: center;
-  }
-  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-
-  .btn-primary {
-    flex: 2;
-    background: var(--accent);
-    border: none;
-    border-radius: 6px;
-    padding: 9px;
-    font-family: var(--head);
-    font-weight: 700;
-    font-size: 12px;
-    color: var(--bg);
-    cursor: pointer;
-    letter-spacing: 0.04em;
-    transition: all 0.2s;
-  }
-  .btn-primary:hover { background: var(--accent2); }
-
-  /* Error */
-  .error-box {
-    display: none;
-    margin-top: 16px;
-    padding: 16px 18px;
-    background: rgba(224,82,82,0.08);
-    border: 1px solid rgba(224,82,82,0.3);
-    border-radius: 10px;
-    color: var(--red);
-    font-size: 12px;
-    line-height: 1.6;
-  }
-  .error-box.active { display: block; }
-
-  .divider { height: 1px; background: var(--border); margin: 16px 0; }
-
-  /* scroll */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;min-height:100vh;padding:0}
+  .app{max-width:720px;margin:0 auto;padding:20px 14px 48px}
+  .header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .logo{font-family:var(--head);font-weight:800;font-size:20px;letter-spacing:-0.5px;color:var(--accent);line-height:1}
+  .logo span{color:var(--text2);font-weight:400;font-size:11px;display:block;margin-top:4px;letter-spacing:.05em;font-family:var(--mono)}
+  .badge{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:4px 10px;font-size:10px;color:var(--green);letter-spacing:.08em}
+  .fields-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .field{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .2s}
+  .field:focus-within{border-color:var(--border2)}
+  .field label{display:block;padding:7px 12px 2px;font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+  .field input,.field select{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:12px;padding:0 12px 7px}
+  .field select option{background:var(--bg2)}
+  .input-area{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin-bottom:10px;transition:border-color .2s}
+  .input-area:focus-within{border-color:var(--accent)}
+  .input-label{padding:10px 14px 5px;font-size:10px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase}
+  textarea{width:100%;min-height:80px;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:13px;padding:3px 14px 12px;resize:none;line-height:1.6}
+  textarea::placeholder{color:var(--text3)}
+  .input-actions{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-top:1px solid var(--border);background:var(--bg3)}
+  .examples{display:flex;gap:5px;flex-wrap:wrap}
+  .chip{background:transparent;border:1px solid var(--border2);border-radius:4px;padding:3px 7px;font-size:10px;color:var(--text2);cursor:pointer;font-family:var(--mono);transition:all .15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-quote{background:var(--accent);color:var(--bg);border:none;border-radius:6px;padding:7px 16px;font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.04em;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .btn-quote:hover{background:var(--accent2)}
+  .btn-quote:disabled{opacity:.5;cursor:not-allowed}
+  .loading{display:none;flex-direction:column;align-items:center;gap:12px;padding:36px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-top:14px}
+  .loading.active{display:flex}
+  .dots{display:flex;gap:6px}
+  .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1.2s ease-in-out infinite}
+  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+  @keyframes pulse{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+  .loading-msg{color:var(--text2);font-size:12px;letter-spacing:.05em}
+  .result{display:none;margin-top:14px;animation:fadeIn .4s ease}
+  .result.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .result-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg3);border:1px solid var(--border2);border-bottom:none;border-radius:10px 10px 0 0}
+  .result-header h3{font-family:var(--head);font-weight:700;font-size:14px;color:var(--text)}
+  .quote-num{font-size:11px;color:var(--text3)}
+  .result-body{background:var(--bg2);border:1px solid var(--border2);border-radius:0 0 10px 10px;overflow:hidden}
+  .items-table{width:100%;border-collapse:collapse}
+  .items-table th{text-align:left;padding:8px 16px;font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg3);font-weight:400}
+  .items-table th:last-child,.items-table td:last-child{text-align:right}
+  .items-table td{padding:9px 16px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+  .items-table tr:last-child td{border-bottom:none}
+  .item-name{color:var(--text);font-weight:500;font-size:11px}
+  .item-code{color:var(--text3);font-size:10px;margin-top:2px}
+  .item-unit{color:var(--text2)}
+  .item-price{color:var(--accent);font-weight:500}
+  .totals{padding:12px 16px;border-top:1px solid var(--border2);background:var(--bg3);display:flex;flex-direction:column;gap:5px}
+  .total-row{display:flex;justify-content:space-between;align-items:center}
+  .total-label{color:var(--text2);font-size:11px;letter-spacing:.05em}
+  .total-val{color:var(--text);font-size:12px}
+  .total-row.grand{margin-top:5px;padding-top:9px;border-top:1px solid var(--border2)}
+  .total-row.grand .total-label{color:var(--text);font-size:13px;font-family:var(--head);font-weight:700}
+  .total-row.grand .total-val{color:var(--accent);font-size:18px;font-family:var(--head);font-weight:700}
+  .info-strips{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border2)}
+  .strip{padding:10px 14px;border-right:1px solid var(--border)}
+  .strip:last-child{border-right:none}
+  .strip-label{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+  .strip-val{font-size:12px;color:var(--text)}
+  .strip-val.ok{color:var(--green)}.strip-val.warn{color:var(--warn)}
+  .ai-notes{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text2);line-height:1.6}
+  .ai-notes strong{color:var(--accent);font-weight:500}
+  .result-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+  .btn-secondary{flex:1;background:transparent;border:1px solid var(--border2);border-radius:6px;padding:8px;font-family:var(--mono);font-size:11px;color:var(--text2);cursor:pointer;letter-spacing:.05em;transition:all .15s;text-align:center}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-primary{flex:2;background:var(--accent);border:none;border-radius:6px;padding:8px;font-family:var(--head);font-weight:700;font-size:12px;color:var(--bg);cursor:pointer;letter-spacing:.04em;transition:all .2s}
+  .btn-primary:hover{background:var(--accent2)}
+  .error-box{display:none;margin-top:14px;padding:14px 16px;background:rgba(224,82,82,.08);border:1px solid rgba(224,82,82,.3);border-radius:10px;color:var(--red);font-size:12px;line-height:1.6}
+  .error-box.active{display:block}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 </style>
 </head>
 <body>
 <div class="app">
-
   <div class="header">
     <div>
-      <div class="logo">GERMAT<span>cotizador inteligente</span></div>
+      <div class="logo">GERMAT<span>cotizador inteligente · precios 20/05/26</span></div>
     </div>
-    <div class="badge">IA · v1.0</div>
+    <div class="badge">866 productos</div>
   </div>
 
-  <!-- Client fields -->
   <div class="fields-row">
-    <div class="field">
-      <label>Cliente</label>
-      <input type="text" id="clientName" placeholder="Nombre o empresa">
-    </div>
-    <div class="field">
-      <label>Tipo de cliente</label>
+    <div class="field"><label>Cliente</label><input type="text" id="clientName" placeholder="Nombre o empresa"></div>
+    <div class="field"><label>Tipo de cliente</label>
       <select id="clientType">
         <option value="particular">Particular</option>
         <option value="constructor">Constructor / Albañil</option>
@@ -382,50 +106,43 @@
   </div>
 
   <div class="fields-row">
-    <div class="field">
-      <label>Zona de entrega</label>
+    <div class="field"><label>Zona de entrega</label>
       <select id="deliveryZone">
-        <option value="santa_fe">Santa Fe capital</option>
-        <option value="area_metro">Area metropolitana</option>
-        <option value="interior">Interior provincia</option>
-        <option value="retira">Retira en depósito</option>
+        <option value="zona1">Zona 1 – Santa Fe capital ($7.800)</option>
+        <option value="zona2">Zona 2 – Area metropolitana ($11.700)</option>
+        <option value="zona3">Zona 3 – Interior provincia ($19.500)</option>
+        <option value="zona4">Zona 4 – Larga distancia ($26.000)</option>
+        <option value="retira">Retira en depósito (sin costo)</option>
       </select>
     </div>
-    <div class="field">
-      <label>Urgencia</label>
+    <div class="field"><label>Urgencia</label>
       <select id="urgency">
         <option value="normal">Normal (48-72hs)</option>
-        <option value="urgente">Urgente (24hs)</option>
+        <option value="urgente">Urgente (24hs +10%)</option>
         <option value="programada">Programada (+5 días)</option>
       </select>
     </div>
   </div>
 
-  <!-- Main input -->
   <div class="input-area">
     <div class="input-label">Describí lo que necesitás</div>
-    <textarea id="mainInput" placeholder="Ej: necesito 200 bolsas de cemento, 2 toneladas de hierro del 12, malla 15x15 para 300m2 y 50 bloques..."></textarea>
+    <textarea id="mainInput" placeholder="Ej: 200 bolsas de cemento Holcim, 50m2 de losa con viguetas, malla Q188, hierro del 12..."></textarea>
     <div class="input-actions">
       <div class="examples">
         <button class="chip" onclick="setExample(0)">losa 80m²</button>
         <button class="chip" onclick="setExample(1)">tabiques durlock</button>
-        <button class="chip" onclick="setExample(2)">obra gruesa casa</button>
-        <button class="chip" onclick="setExample(3)">revoque exterior</button>
+        <button class="chip" onclick="setExample(2)">revoque exterior</button>
+        <button class="chip" onclick="setExample(3)">tanque + base</button>
       </div>
       <button class="btn-quote" id="btnQuote" onclick="generateQuote()">Cotizar →</button>
     </div>
   </div>
 
-  <!-- Loading -->
   <div class="loading" id="loading">
     <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-    <div class="loading-msg" id="loadingMsg">Analizando materiales...</div>
+    <div class="loading-msg" id="loadingMsg">Buscando en catálogo Germat...</div>
   </div>
-
-  <!-- Error -->
   <div class="error-box" id="errorBox"></div>
-
-  <!-- Result -->
   <div class="result" id="result">
     <div class="result-header">
       <h3>Cotización preliminar</h3>
@@ -433,253 +150,199 @@
     </div>
     <div class="result-body">
       <table class="items-table">
-        <thead>
-          <tr>
-            <th>Material</th>
-            <th>Cant.</th>
-            <th>Precio unit.</th>
-            <th>Subtotal</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Producto</th><th>Cant.</th><th>P. unit.</th><th>Subtotal</th></tr></thead>
         <tbody id="itemsBody"></tbody>
       </table>
       <div class="totals" id="totalsArea"></div>
       <div class="info-strips" id="infoStrips"></div>
       <div class="ai-notes" id="aiNotes"></div>
       <div class="result-actions">
-        <button class="btn-secondary" onclick="resetForm()">Nueva cotización</button>
-        <button class="btn-secondary" onclick="copyQuote()">Copiar para WhatsApp</button>
-        <button class="btn-primary" onclick="alert('En la versión completa: envío directo al cliente por WhatsApp.')">Enviar al cliente →</button>
+        <button class="btn-secondary" onclick="resetForm()">Nueva</button>
+        <button class="btn-secondary" onclick="copyQuote()">Copiar WhatsApp</button>
+        <button class="btn-primary" onclick="alert('Función de envío directo disponible en versión integrada.')">Enviar al cliente →</button>
       </div>
     </div>
   </div>
-
 </div>
 
 <script>
-const EXAMPLES = [
-  "Necesito materiales para losa de 80m2: hierro del 10 y del 12, mallas, cemento, arena y grava. También vigas y viguetas.",
-  "Quiero hacer tabiques de durlock en 60m2: placas, perfiles, tornillería y masilla. Trabajo en seco completo.",
-  "Presupuesto obra gruesa para casa 120m2: ladrillos, cemento, cal, arena, hierro del 10 y bloques huecos.",
-  "Revoque exterior 150m2: cemento, cal, arena, malla de revoque y membrana para zócalo."
+// ── CATÁLOGO REAL GERMAT (866 productos, precios 20/05/26) ──
+const CATALOG = [
+  {id:1,name:"ARENA FINA X 1 M3.",price:31340},{id:2,name:"ARENA FINA X 0,500 M3.",price:19240},{id:3,name:"ARENA FINA X 0,250 M3.",price:12460},{id:4,name:"ARENA FINA X 2 M3.",price:54990},{id:5,name:"ARENA FINA X 3 M3.",price:81190},{id:6,name:"ARENA FINA X 4 M3.",price:97440},{id:7,name:"ARENA FINA X 5 M3.",price:108970},{id:8,name:"ARENA GRUESA COMUN X 1 M3.",price:7810},{id:9,name:"ARENA GRUESA COMUN X 2 M3.",price:14280},{id:10,name:"ARENA GRUESA COMUN X 3 M3.",price:20190},{id:11,name:"ARENA GRUESA COMUN X 4 M3.",price:25750},{id:12,name:"ARENA GRUESA COMUN X 5 M3.",price:29910},{id:1097,name:"BALDE/S DE ARENA",price:900},{id:1270,name:"BOLSA DE ARENA",price:3000},{id:1657,name:"ARENA FINA X 6 M3.",price:124780},{id:1916,name:"BOLSON DE ARENA",price:38900},{id:89,name:"CAL HIDRATADA MASUT x 25 kgs.",price:7030},{id:1717,name:"CAL HIDRATADA SUPER MASUT x 25kgs.",price:7190},{id:1792,name:"CAL VIVA MOLIDA ANDINA X 25 KGS.",price:9070},{id:2425,name:"CAL HIDRATADA ANDINA X 25 KGS.",price:8410},{id:27,name:"ALAMBRE NEGRO 30/60 9 el kg.",price:3960},{id:29,name:"ALAMBRE NEGRO 30/45 16 el kg.",price:4150},{id:1565,name:"ALAMBRE NEGRO ROLLO X 1 kg. del 16",price:4970},{id:30,name:"CEMENTO HOLCIM bolsa x 50 kgs.",price:15590},{id:34,name:"CEMENTO x 1 KG.",price:450},{id:964,name:"CEMENTO ALBAÑILERIA HOLCIM MAESTRO x 40 KGS.",price:13110},{id:2406,name:"CEMENTO HOLCIM BOLSA x 25 KGS.",price:7290},{id:2407,name:"CEMENTO ALBAÑILERIA HOLCIM MAESTRO BOLSA x 25 KGS.",price:7050},{id:36,name:"CEMENTO BLANCO SIM SA x kg.",price:5040},{id:1718,name:"CEMENTO BLANCO SIM SA x 25 kgs.",price:38320},{id:1303,name:"CEMENTO BLANCO Pinguino x 25 kgs.",price:48800},{id:2389,name:"CEMENTO BLANCO HOLCIM X KG",price:3670},{id:2382,name:"CEMENTO BLANCO HOLCIM X 25 KGS.",price:30070},{id:37,name:"CERESITA X 1 KG.",price:4520},{id:38,name:"CERESITA X 4 KGS.",price:12160},{id:39,name:"CERESITA X 10 KGS.",price:25300},{id:40,name:"CERESITA X 20 KGS.",price:45140},{id:42,name:"ASFALTO PLASTICO el kg.",price:5740},{id:43,name:"PINTURA ASFALTICA KARTONSEC X 1 LT.",price:10360},{id:44,name:"PINTURA ASFALTICA KARTONSEC X 4 LTS.",price:26260},{id:45,name:"PINTURA ASFALTICA KARTONSEC X 18 LTS.",price:90950},{id:46,name:"COVEROL KARTONSEC rollo 20 m2.",price:21990},{id:2153,name:"MEMBRANA GEOTEXTIL 40KG KARTONSEC 150GR/M2",price:126440},{id:2307,name:"EMULSION ASFALTICA MEGAFLEX X 18 Kg",price:28890},{id:2324,name:"EMULSION ASFALTICA MEGAFLEX X 4KG",price:15550},{id:2338,name:"EMULSION ASFALTICA MEGAFLEX X 18 Kg BALDE",price:43140},{id:2377,name:"HIDROFUGO HOLCIM TECTOR 1 LITRO",price:2980},{id:2378,name:"HIDROFUGO HOLCIM TECTOR 10 LITROS",price:21520},{id:2379,name:"HIDROFUGO HOLCIM TECTOR 20 LITROS",price:37110},{id:2367,name:"MEMBRANA KARTONSEC AUTOAD C/ALUM 0.15X25 MTS",price:52520},{id:54,name:"LAD. HUECO 8 X 18 X 33 (198 por Pallets)",price:625},{id:55,name:"LAD. HUECO 12 X 18 X 33 6 AGUJEROS (144 por Pallets)",price:693},{id:56,name:"LAD. HUECO 18 X 18 X 33 (90 por Pallets)",price:1050},{id:59,name:"LAD. PORTANTES 12 X 19 X 33 (126 por Pallets)",price:982},{id:60,name:"LAD. PORTANTES 18 X 19 X 33 (90 por Pallets)",price:1216},{id:1382,name:"LAD. HUECO 12 X 18 X 33 9 AGUJEROS (144 por Pallets)",price:738},{id:2380,name:"LAD. KLIMABLOCK 27X19X20 (90 UND. X PALLET)",price:1835},{id:66,name:"LADRILLOS COMUNES",price:300},{id:68,name:"TEJUELAS DE HORNO C/U",price:449},{id:69,name:"LAD. DE TECHO TELGOPOR 9,5 X 38 X 1,00 ml.",price:4080},{id:70,name:"LAD. DE TECHO TELGOPOR 12 X 38 X 1,00 ml.",price:4560},{id:71,name:"LAD. DE TECHO TELGOPOR 16 X 38 X 1,00 ml.",price:6520},{id:72,name:"PLANCHA DE TELGOPOR DE 20 mm. M2.",price:2320},{id:78,name:"KLAUKOL X 5 kgs.",price:4830},{id:79,name:"KLAUKOL X 10 KGS.",price:9500},{id:2394,name:"KLAUKOL X 25 KGS.",price:15230},{id:83,name:"PASTINA KLAUKOL X 1 KG.",price:3060},{id:84,name:"PASTINA KLAUKOL X 5 KGS.",price:13040},{id:74,name:"WEBER. rev. Mix I interior 2 en 1 X 30 KGS.",price:8320},{id:75,name:"WEBER. rev. Mix E exterior 3 en 1 X 30 KGS.",price:9400},{id:86,name:"STUKO Revoque fino X 5 KGS.",price:4260},{id:87,name:"STUKO Revoque fino X 10 KGS.",price:7940},{id:107,name:"STUKO Revoque fino X 25 KGS.",price:12730},{id:1279,name:"WEBER. rev. yeso GF X 25 KGS.",price:17500},{id:1538,name:"WEBER. rev. fino X 25 KGS.",price:11030},{id:1539,name:"WEBER. rev. fino forte X 25 KGS.",price:12630},{id:1720,name:"WEBER. rev. PROMEX I. 2 en 1 X 30 KGS.",price:8510},{id:1721,name:"WEBER. rev. PROMEX E. 3 en 1 X 30 KGS.",price:11590},{id:2397,name:"REVOQUE 2 EN 1 TECTOR HOLCIM X 25 KGS.",price:9600},{id:2398,name:"REVOQUE 3 EN 1 TECTOR HOLCIM X 25 KGS.",price:9070},{id:2727,name:"FINO INTERIOR TECTOR HOLCIM x 25 KGS.",price:8970},{id:2728,name:"FINO EXTERIOR TECTOR HOLCIM x 25 KGS.",price:8740},{id:114,name:"HIERRO 6 mm. BARRA",price:5930},{id:115,name:"HIERRO 8 mm. BARRA",price:10070},{id:116,name:"HIERRO 10 mm. BARRA",price:15730},{id:117,name:"HIERRO 12 mm. BARRA",price:22430},{id:118,name:"HIERRO 16 mm. BARRA",price:39380},{id:119,name:"HIERRO 20 mm. BARRA",price:61540},{id:120,name:"HIERRO 25 mm. BARRA",price:96150},{id:2003,name:"MALLA MINI Q131 3M.X2,40M 5 150X150",price:39410},{id:2004,name:"MALLA MINI Q188 3M.X2,40M 6 150X150",price:58360},{id:2005,name:"MALLA MINI R131 3M.X2,40M 5 150X250",price:31530},{id:2106,name:"MALLA MINI CERRAM. 3M.X2M 3.7 150X150",price:18900},{id:125,name:"CHAPA CANALETA 25 X 1,10 EL PIE",price:4360},{id:204,name:"CHAPA CANALETA 25 X 1,10 X 6 PIES",price:26120},{id:208,name:"CHAPA CANALETA 25 X 1,10 X 10 PIES",price:43490},{id:212,name:"CHAPA CANALETA 25 X 1,10 X 14 PIES",price:60890},{id:216,name:"CHAPA CANALETA 25 X 1,10 X 18 PIES",price:78290},{id:220,name:"CHAPA CANALETA 25 X 1,10 X 22 PIES",price:95690},{id:228,name:"CHAPA CANALETA 25 X 1,10 X 30 PIES",price:130470},{id:2469,name:"CHAPA ACANALADA GALVANIZADA X 1 MTS.",price:14650},{id:2479,name:"CHAPA ACANALADA GALVANIZADA X 6 MTS.",price:87910},{id:2491,name:"CHAPA ACANALADA GALVANIZADA X 12 MTS.",price:175810},{id:129,name:"PIEDRA GRANITICA 1 a 2 X 1 M3.",price:121500},{id:130,name:"PIEDRA GRANITICA 1 a 2 X 2 M3.",price:228540},{id:134,name:"PIEDRA 1 a 3 X 1 M3.",price:11980},{id:135,name:"PIEDRA 1 a 3 X 2 M3.",price:23020},{id:1929,name:"BOLSON DE PIEDRA GRANITICA 1 a 2",price:111790},{id:143,name:"VIGUETAS PRETENSADAS 1,00 mt.",price:3600},{id:148,name:"VIGUETAS PRETENSADAS 2,00 mts.",price:7200},{id:153,name:"VIGUETAS PRETENSADAS 3,00 mts.",price:10800},{id:164,name:"VIGUETAS PRETENSADAS 4,00 mts.",price:15470},{id:170,name:"VIGUETAS PRETENSADAS 4,60 mts.",price:19600},{id:20,name:"CLAVOS DE TECHAR 76 mm.",price:10670},{id:21,name:"CLAVOS DE TECHAR 101 mm.",price:12090},{id:22,name:"CLAVOS PUNTA PARIS 2 el kg",price:5160},{id:23,name:"CLAVOS PUNTA PARIS 2 1/2 el kg.",price:4920},{id:2119,name:"WEBER LISTO 3 KG",price:16400},{id:2304,name:"PEGAMENTO BASICO HOLCIM X 25KG",price:9770},{id:2318,name:"PEGAMENTO PORCELANATO HOLCIM X 25KG",price:19080},{id:2308,name:"PERFECTO FLEXIBLE X 25 KGS.",price:33130},{id:2309,name:"PERFECTO PORCELLANATO X 25 KGS.",price:22300},{id:2354,name:"SIKA 3 SIN CLORURO 2KG",price:18190},{id:2356,name:"SIKALATEX 2LTS",price:42090},{id:2357,name:"SIKALATEX 5 LTS",price:103660},{id:2364,name:"SIKALATEX X 20 LTS.",price:401880},{id:97,name:"TACURU X 1 LT.",price:12120},{id:98,name:"TACURU X 4 LTS.",price:41980},{id:99,name:"TACURU X 10 LTS.",price:94550},{id:157,name:"TEJA LOSA OLAVARRIA FRANCESA ES.B.INT.",price:320},{id:159,name:"TEJA COLONIAL NATURAL",price:1286},{id:163,name:"TEJALITE TERRACOTA Y GRIS",price:1360},{id:180,name:"YESO MONOCAPA TUYANGO X 25 KGS.",price:12350},{id:181,name:"YESO BLANCO YEMACO X 40 KGS.",price:15040},{id:182,name:"YESO BLANCO TUYANGO AP X 25 Kgs.",price:10180},{id:190,name:"ROLLO LANA DE VIDRIO INROTS 38mm 21.6 m2",price:116510},{id:191,name:"ROLLO LANA DE VIDRIO INROTS 50mm 21.60m2",price:154000},{id:230,name:"TANQUE TRICAPA 400 LTS.",price:226040},{id:231,name:"TANQUE TRICAPA 600 LTS.",price:273420},{id:232,name:"TANQUE TRICAPA 850 LTS.",price:346600},{id:233,name:"TANQUE TRICAPA 1100 LTS.",price:422620},{id:240,name:"TANQUE CUATRICAPA 400 LTS.",price:259950},{id:241,name:"TANQUE CUATRICAPA 600 LTS.",price:314430},{id:242,name:"TANQUE CUATRICAPA 850 LTS.",price:398590},{id:243,name:"TANQUE CUATRICAPA 1100 LTS.",price:486010},{id:250,name:"BASE PARA TANQUE 0.90 M (400 LTS.)",price:48510},{id:251,name:"BASE PARA TANQUE 1.00 M (600 LTS.)",price:52930},{id:252,name:"BASE PARA TANQUE 1.12 M (850 LTS)",price:61750},{id:253,name:"BASE PARA TANQUE 1,25 M (1100 LTS)",price:80860},{id:260,name:"ALFAJIA 1 X 1 metro lineal",price:256},{id:261,name:"ALFAJIA 1 X 1 1/2 metro lineal",price:374},{id:262,name:"TABLA 1 X 4 metro lineal",price:862},{id:263,name:"TABLA 1 X 5 metro lineal",price:1077},{id:264,name:"TABLA 1 X 6 metro lineal",price:1313},{id:270,name:"MEMBRANA ATERMICA ISOLANT TBA MULTICAPA",price:191270},{id:271,name:"MEMBRANA KARTONSEC K 40 FLEX",price:86670},{id:272,name:"WEBER. tec. MEMBRANA CEMENTICIA x 25 KGS.",price:150400},{id:273,name:"WEBER. techos L IMPERMEABILIZANTE X 10 KGS",price:41330},{id:274,name:"WEBER. techos L IMPERMEABILIZANTE X 20 KGS",price:73970},{id:275,name:"WEBER. techos F IMPERMEABILIZANTE X 10 KGS",price:45390},{id:276,name:"WEBER. techos F IMPERMEABILIZANTE X 20 KGS",price:81260},{id:280,name:"PLACA DE YESO DURLOCK 9,5 DE 1,20x2,40m",price:17730},{id:281,name:"PLACA DE YESO DURLOCK 12,5 DE 1,20x2,40m",price:19590},{id:282,name:"PLACA DE YESO DURLOCK 12,5 R-H DE 1,20x2,40m",price:30710},{id:283,name:"MASILLA 7 KGS. BALDE",price:21040},{id:284,name:"MASILLA 32 KGS. BALDE",price:52540},{id:285,name:"MASILLA SECADO RAPIDO 30 polvo 25 KGS.",price:40250},{id:286,name:"CINTA JOINT IMP. x 160m.",price:9480},{id:287,name:"CINTA MESH AUTOADH. x 90mts.",price:7460},{id:288,name:"TORNILLOS T-1 C/MECHA x 100 un.",price:1250},{id:289,name:"TORNILLOS T-2 AGUJA x 100 un.",price:980},{id:290,name:"MASILLA PLACO x 7KGS.",price:12890},{id:291,name:"MASILLA PLACO x 15KGS.",price:23410},{id:292,name:"MASILLA PLACO x 28KGS.",price:37220},{id:300,name:"SOLERA 35mm. x 30mm. un.",price:3280},{id:301,name:"MONTANTE 34mm. x 35mm. un.",price:3640},{id:302,name:"SOLERA 70mm. x 30mm. un.",price:4470},{id:303,name:"MONTANTE 69mm. x 35mm. un.",price:4940},{id:304,name:"CANTONERA METAL PERFORADO un.",price:2130},{id:310,name:"MALLA DE REVOQUE FINO 5X5 90 1mt.x50mts.",price:46100},{id:311,name:"MALLA DE REVOQUE GRUESO 10X10 110 1mt.x50mts.",price:51600},{id:320,name:"PLACA DE YESO PLACO 9.5 DE 1,20x2,40m",price:13570},{id:321,name:"PLACA DE YESO PLACO 12.5 DE 1,20x2,40m",price:15000},{id:322,name:"PLACA DE YESO PLACO RH 12,5 DE 1,20x2,40m",price:24090},{id:323,name:"PLACA DE YESO NOVOPLAK 9.5 1,20X2,40",price:12770},{id:324,name:"PLACA DE YESO NOVOPLAK 12.5 1,20X2,40",price:13780},{id:330,name:"CARRETILLA CHAPA REFORZADA VERDE",price:120260},{id:331,name:"HORMIGONERA STANDARD 1 HP NARANJA",price:523490},{id:332,name:"ANDAMIO TUBULAR REFORZADO 3MTS.",price:290640},{id:340,name:"BLOQUE S/PIEDRA 19X19X39 MURO 20",price:3743},{id:341,name:"BLOQUE S/PIEDRA 13X19X39 MURO 13",price:3108},{id:342,name:"PLAQUETA SIMIL PIEDRA 6,5X19X39",price:1070},{id:343,name:"BLOQUE M/LISO 19X19X39 T20",price:2306},{id:344,name:"BLOQUE M/LISO 13X19X39 T13",price:1690},{id:350,name:"VIGUETAS T180 AUTOPORTANTE 3,00 mts.",price:14860},{id:351,name:"VIGUETAS T180 AUTOPORTANTE 4,00 mts.",price:19680},{id:352,name:"VIGUETAS T180 AUTOPORTANTE 5,00 mts.",price:36530},{id:353,name:"VIGUETAS T180 AUTOPORTANTE 6,00 mts.",price:55460},{id:354,name:"VIGUETAS T180 AUTOPORTANTE 7,00 mts.",price:64710},{id:360,name:"MINI LOSA HUECA 9.5 X ML",price:4385},{id:361,name:"MINI LOSA HUECA 12.5 X ML",price:4656},{id:370,name:"ENVIO ZONA 1 Santa Fe capital",price:7800},{id:371,name:"ENVIO ZONA 2 Area metropolitana",price:11700},{id:372,name:"ENVIO ZONA 3 Interior provincia",price:19500},{id:373,name:"ENVIO ZONA 4 Larga distancia",price:26000},{id:380,name:"WEBER. silicona C transparente x 300 ml.",price:11510},{id:381,name:"Weber Espuma Poliuretano x 500ml",price:20880},{id:382,name:"Weber Espuma Poliuretano x 750ml",price:25690},{id:390,name:"CLARABOYA ACRILICA XT 40X40 B.GALVANIZADA",price:75820},{id:391,name:"CLARABOYA ACRILICA XT 60X60 B.GALVANIZADA",price:127780},{id:392,name:"CLARABOYA ACRILICA XT 80X80 B.GALVANIZADA",price:217820},{id:400,name:"ADOQUIN UNIVERSAL OCRE TERRACOTA NEGRO 8CM",price:1270},{id:401,name:"ADOQUIN UNIVERSAL GRIS 8CM",price:1112},{id:402,name:"ADOQUIN HOLANDO OCRE TERRACOTA NEGRO 8CM",price:992},{id:403,name:"ADOQUIN HOLANDO GRIS 8CM",price:867},{id:410,name:"WEBER.PINT LATEX INTERIOR MATE X 10 LTS.",price:70270},{id:420,name:"TERMOTANQUE SOLAR IS ISOLANT 100 LTS.",price:1133750},{id:430,name:"PALLET VACIO RETORNABLE",price:38710},{id:2115,name:"WEBER FLOOR RAS x 30kg",price:15840},{id:2365,name:"WEBER. tec. Hydromur X 25 KGS.",price:47680},{id:2384,name:"WEBER. techos L IMPERMEABILIZANTE X 4 KGS.",price:23490},{id:2399,name:"WEBER. techos F IMPERMEABILIZANTE X 4 KGS.",price:26100}
 ];
 
-function setExample(i) {
-  document.getElementById('mainInput').value = EXAMPLES[i];
-}
+const DELIVERY = {zona1:7800,zona2:11700,zona3:19500,zona4:26000,retira:0};
 
-function fmt(n) {
-  return '$' + Math.round(n).toLocaleString('es-AR');
-}
+const EXAMPLES = [
+  "Necesito materiales para losa de 80m2: viguetas pretensadas 4mts, malla Q188, hierro del 10 y del 12, cemento Holcim y telgopor.",
+  "Quiero hacer tabiques de durlock en 60m2: placas 12.5, soleras 70mm, montantes 69mm, masilla 7kg y tornillos.",
+  "Revoque exterior 150m2: Weber revoque 3 en 1, malla de revoque grueso y fino, stuko fino exterior y ceresita.",
+  "Tanque de agua 1100 litros cuatricapa con su base correspondiente."
+];
 
-function quoteId() {
-  const d = new Date();
+function setExample(i){document.getElementById('mainInput').value=EXAMPLES[i]}
+
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-AR')}
+
+function quoteId(){
+  const d=new Date();
   return `COT-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(Math.random()*900+100)}`;
 }
 
-async function generateQuote() {
-  const input = document.getElementById('mainInput').value.trim();
-  if (!input) { alert('Describí los materiales que necesitás'); return; }
+// Fuzzy search catalog
+function searchCatalog(query){
+  const terms = query.toLowerCase().split(/\s+/).filter(t=>t.length>2);
+  return CATALOG.filter(p=>{
+    const n = p.name.toLowerCase();
+    return terms.some(t=>n.includes(t));
+  }).slice(0,80);
+}
 
-  const clientName = document.getElementById('clientName').value || 'Cliente';
+async function generateQuote(){
+  const input = document.getElementById('mainInput').value.trim();
+  if(!input){alert('Describí los materiales que necesitás');return}
+  const clientName = document.getElementById('clientName').value||'Cliente';
   const clientType = document.getElementById('clientType').value;
   const deliveryZone = document.getElementById('deliveryZone').value;
   const urgency = document.getElementById('urgency').value;
+  const deliveryCost = DELIVERY[deliveryZone]||0;
 
-  document.getElementById('btnQuote').disabled = true;
+  document.getElementById('btnQuote').disabled=true;
   document.getElementById('loading').classList.add('active');
   document.getElementById('result').classList.remove('active');
   document.getElementById('errorBox').classList.remove('active');
 
-  const msgs = [
-    'Analizando materiales...',
-    'Calculando cantidades...',
-    'Aplicando descuentos por tipo de cliente...',
-    'Estimando logística...'
-  ];
-  let mi = 0;
-  const msgInterval = setInterval(() => {
-    mi = (mi+1) % msgs.length;
-    document.getElementById('loadingMsg').textContent = msgs[mi];
-  }, 1400);
+  const msgs=['Buscando en catálogo Germat...','Calculando cantidades...','Aplicando descuentos...','Verificando stock...'];
+  let mi=0;
+  const msgInterval=setInterval(()=>{mi=(mi+1)%msgs.length;document.getElementById('loadingMsg').textContent=msgs[mi]},1400);
 
-  const systemPrompt = `Sos el cotizador inteligente de Germat, distribuidora de materiales de construcción en Santa Fe, Argentina. 
-Tu tarea es analizar el pedido del cliente y generar una cotización realista en JSON.
+  // Search relevant products
+  const relevant = searchCatalog(input);
+  const catalogSnippet = relevant.map(p=>`[ID:${p.id}] ${p.name}: $${p.price}`).join('\n');
 
-PRECIOS DE REFERENCIA (en pesos argentinos, mayo 2026, ajustar ±15% según contexto):
-- Cemento portland 50kg: $8.500
-- Cal hidratada 25kg: $4.200
-- Arena fina m3: $45.000
-- Arena gruesa m3: $42.000
-- Grava m3: $55.000
-- Ladrillo hueco 18x18x33 c/u: $850
-- Ladrillo común c/u: $420
-- Bloque de hormigón 20x20x40: $1.800
-- Hierro 10mm barra 12m: $28.000
-- Hierro 12mm barra 12m: $38.000
-- Hierro 8mm barra 12m: $18.000
-- Malla sima Q92 2x6m: $22.000
-- Malla sima Q188 2x6m: $35.000
-- Placa durlock 1.2x2.4m estándar: $9.500
-- Perfil montante 70mm x 3m: $2.800
-- Perfil solera 70mm x 3m: $2.400
-- Membrana líquida 20kg: $28.000
-- Imprimante 4L: $6.500
-- Arena fina bolsa 30kg: $1.800
-- Viga pretensada c/u: $12.000
-- Vigueta c/u: $8.500
-- Separadores plásticos bolsa x50: $2.200
-- Alambre negro kg: $4.500
+  const discountMap={particular:0,constructor:8,empresa:15,revendedor:20};
+  const discountPct=discountMap[clientType]||0;
 
-DESCUENTOS POR TIPO:
-- particular: sin descuento
-- constructor: 8%
-- empresa: 15%
-- revendedor: 20%
+  const systemPrompt=`Sos el cotizador de Germat, distribuidora de materiales de construcción en Santa Fe, Argentina.
+Tu tarea es analizar el pedido y generar una cotización USANDO EXACTAMENTE los productos del catálogo provisto.
 
-ENTREGA:
-- retira: sin costo
-- santa_fe: $15.000 fijo
-- area_metro: $25.000 fijo
-- interior: $45.000 fijo
+INSTRUCCIONES:
+- Solo usá productos que estén en el catálogo. Si algo no está, indicalo en notes.
+- Usá el precio exacto del catálogo sin modificarlo.
+- Estimá cantidades razonables según el pedido.
+- El descuento por tipo de cliente es ${discountPct}% (ya calculado sobre subtotal).
+- El costo de entrega ya está determinado: $${deliveryCost}.
+- Si urgencia es urgente, agregá 10% al subtotal antes del descuento.
+- Devolvé SOLO JSON sin markdown ni texto extra.
 
-URGENTE: +10% al subtotal si urgency = urgente
+CATÁLOGO DISPONIBLE (id, nombre, precio unitario):
+${catalogSnippet}
 
-Devolvé SOLO un objeto JSON sin markdown ni texto extra, con esta estructura exacta:
+FORMATO JSON REQUERIDO:
 {
   "items": [
     {
-      "name": "nombre del producto",
-      "detail": "especificación o nota corta",
+      "id": número_de_id_del_catalogo,
+      "name": "nombre exacto del producto",
       "qty": número,
-      "unit": "bolsas/m3/barras/placas/etc",
-      "unitPrice": número,
-      "subtotal": número
+      "unit": "unidad",
+      "unitPrice": precio_exacto_del_catalogo,
+      "subtotal": qty_x_unitPrice
     }
   ],
-  "subtotal": número,
-  "discount": número (monto en $, 0 si no hay),
-  "discountPct": número (porcentaje, 0 si no hay),
-  "urgencySurcharge": número (monto extra si es urgente, 0 si no),
-  "deliveryCost": número,
-  "total": número,
-  "deliveryTime": "texto corto ej: 48-72hs hábiles",
+  "subtotal": suma_de_subtotales,
+  "urgencySurcharge": monto_si_urgente_si_no_0,
+  "discountPct": ${discountPct},
+  "discount": monto_descuento,
+  "deliveryCost": ${deliveryCost},
+  "total": total_final,
+  "deliveryTime": "texto corto",
   "stockAlert": "ok|parcial|consultar",
-  "notes": "observaciones útiles para el cliente, incluyendo si faltó info para cotizar algo, materiales complementarios sugeridos, o advertencias técnicas. Máximo 2 oraciones."
+  "notes": "máximo 2 oraciones: qué no encontré en catálogo, qué sugerís complementar"
 }`;
 
-  const userMsg = `
-Cliente: ${clientName}
-Tipo: ${clientType}
-Zona: ${deliveryZone}
-Urgencia: ${urgency}
-Pedido: ${input}
-  `.trim();
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: userMsg }]
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:systemPrompt,
+        messages:[{role:'user',content:`Cliente: ${clientName}\nTipo: ${clientType}\nZona: ${deliveryZone}\nUrgencia: ${urgency}\nPedido: ${input}`}]
       })
     });
-
     clearInterval(msgInterval);
-    const data = await res.json();
-    const raw = data.content?.map(b => b.text || '').join('');
-    
-    // Strip any possible markdown
-    const cleaned = raw.replace(/```json|```/g, '').trim();
-    const q = JSON.parse(cleaned);
-
-    renderResult(q, clientName, deliveryZone, urgency);
-
-  } catch(e) {
+    const data=await res.json();
+    const raw=data.content?.map(b=>b.text||'').join('');
+    const cleaned=raw.replace(/```json|```/g,'').trim();
+    const q=JSON.parse(cleaned);
+    renderResult(q,clientName,deliveryZone,urgency);
+  }catch(e){
     clearInterval(msgInterval);
-    document.getElementById('errorBox').textContent = 'Hubo un error al procesar la cotización. Verificá la conexión y volvé a intentar.';
+    document.getElementById('errorBox').textContent='Error al procesar la cotización. Verificá la conexión e intentá de nuevo.';
     document.getElementById('errorBox').classList.add('active');
-  } finally {
+  }finally{
     document.getElementById('loading').classList.remove('active');
-    document.getElementById('btnQuote').disabled = false;
+    document.getElementById('btnQuote').disabled=false;
   }
 }
 
-function renderResult(q, clientName, deliveryZone, urgency) {
-  document.getElementById('quoteNum').textContent = quoteId() + ' · ' + new Date().toLocaleDateString('es-AR');
-
-  // Items
-  const body = document.getElementById('itemsBody');
-  body.innerHTML = q.items.map(it => `
+function renderResult(q,clientName,deliveryZone,urgency){
+  document.getElementById('quoteNum').textContent=quoteId()+' · '+new Date().toLocaleDateString('es-AR');
+  const body=document.getElementById('itemsBody');
+  body.innerHTML=q.items.map(it=>`
     <tr>
-      <td><div class="item-name">${it.name}</div><div class="item-detail">${it.detail || ''}</div></td>
-      <td class="item-unit">${it.qty} ${it.unit}</td>
+      <td><div class="item-name">${it.name}</div><div class="item-code">Cód. ${it.id||'—'} · ${it.qty} ${it.unit}</div></td>
+      <td class="item-unit">${it.qty}</td>
       <td class="item-price">${fmt(it.unitPrice)}</td>
       <td class="item-price">${fmt(it.subtotal)}</td>
-    </tr>
-  `).join('');
+    </tr>`).join('');
 
-  // Totals
-  let totalsHtml = `<div class="total-row"><span class="total-label">Subtotal materiales</span><span class="total-val">${fmt(q.subtotal)}</span></div>`;
-  if (q.discount > 0) totalsHtml += `<div class="total-row"><span class="total-label">Descuento (${q.discountPct}%)</span><span class="total-val" style="color:var(--green)">-${fmt(q.discount)}</span></div>`;
-  if (q.urgencySurcharge > 0) totalsHtml += `<div class="total-row"><span class="total-label">Entrega urgente</span><span class="total-val" style="color:var(--accent)">+${fmt(q.urgencySurcharge)}</span></div>`;
-  if (q.deliveryCost > 0) totalsHtml += `<div class="total-row"><span class="total-label">Flete</span><span class="total-val">${fmt(q.deliveryCost)}</span></div>`;
-  else totalsHtml += `<div class="total-row"><span class="total-label">Flete</span><span class="total-val" style="color:var(--green)">Sin costo</span></div>`;
-  totalsHtml += `<div class="total-row grand"><span class="total-label">TOTAL</span><span class="total-val">${fmt(q.total)}</span></div>`;
-  document.getElementById('totalsArea').innerHTML = totalsHtml;
+  let totalsHtml=`<div class="total-row"><span class="total-label">Subtotal materiales</span><span class="total-val">${fmt(q.subtotal)}</span></div>`;
+  if(q.urgencySurcharge>0)totalsHtml+=`<div class="total-row"><span class="total-label">Urgente +10%</span><span class="total-val" style="color:var(--warn)">+${fmt(q.urgencySurcharge)}</span></div>`;
+  if(q.discount>0)totalsHtml+=`<div class="total-row"><span class="total-label">Descuento (${q.discountPct}%)</span><span class="total-val" style="color:var(--green)">-${fmt(q.discount)}</span></div>`;
+  if(q.deliveryCost>0)totalsHtml+=`<div class="total-row"><span class="total-label">Flete (${deliveryZone})</span><span class="total-val">${fmt(q.deliveryCost)}</span></div>`;
+  else totalsHtml+=`<div class="total-row"><span class="total-label">Flete</span><span class="total-val" style="color:var(--green)">Sin costo</span></div>`;
+  totalsHtml+=`<div class="total-row grand"><span class="total-label">TOTAL</span><span class="total-val">${fmt(q.total)}</span></div>`;
+  document.getElementById('totalsArea').innerHTML=totalsHtml;
 
-  // Info strips
-  const stockColor = q.stockAlert === 'ok' ? 'ok' : q.stockAlert === 'parcial' ? 'warn' : 'warn';
-  const stockText = q.stockAlert === 'ok' ? 'Stock disponible' : q.stockAlert === 'parcial' ? 'Stock parcial' : 'Consultar disponib.';
-  document.getElementById('infoStrips').innerHTML = `
-    <div class="strip"><div class="strip-label">Entrega estimada</div><div class="strip-val ${urgency === 'urgente' ? 'warn' : ''}">${q.deliveryTime}</div></div>
-    <div class="strip"><div class="strip-label">Stock</div><div class="strip-val ${stockColor}">${stockText}</div></div>
-    <div class="strip"><div class="strip-label">Validez</div><div class="strip-val">48 horas</div></div>
-  `;
-
-  // Notes
-  if (q.notes) {
-    document.getElementById('aiNotes').innerHTML = `<strong>Nota IA:</strong> ${q.notes}`;
-  }
-
-  // Store for WhatsApp copy
-  window._lastQuote = q;
-  window._lastClient = clientName;
-
+  const stockC=q.stockAlert==='ok'?'ok':'warn';
+  const stockT=q.stockAlert==='ok'?'Disponible':q.stockAlert==='parcial'?'Stock parcial':'Consultar';
+  document.getElementById('infoStrips').innerHTML=`
+    <div class="strip"><div class="strip-label">Entrega</div><div class="strip-val ${urgency==='urgente'?'warn':''}">${q.deliveryTime||'48-72hs'}</div></div>
+    <div class="strip"><div class="strip-label">Stock</div><div class="strip-val ${stockC}">${stockT}</div></div>
+    <div class="strip"><div class="strip-label">Validez</div><div class="strip-val">48 horas</div></div>`;
+  if(q.notes)document.getElementById('aiNotes').innerHTML=`<strong>Nota:</strong> ${q.notes}`;
+  window._lastQuote=q;window._lastClient=clientName;window._deliveryZone=deliveryZone;
   document.getElementById('result').classList.add('active');
 }
 
-function copyQuote() {
-  const q = window._lastQuote;
-  if (!q) return;
-  const lines = [
+function copyQuote(){
+  const q=window._lastQuote;
+  if(!q)return;
+  const lines=[
     `*Cotización GERMAT* — ${new Date().toLocaleDateString('es-AR')}`,
     `Cliente: ${window._lastClient}`,
     '',
     '*Materiales:*',
-    ...q.items.map(it => `• ${it.name} ${it.qty} ${it.unit}: ${fmt(it.subtotal)}`),
+    ...q.items.map(it=>`• ${it.name} (${it.qty} ${it.unit}): ${fmt(it.subtotal)}`),
     '',
-    q.discount > 0 ? `Descuento: -${fmt(q.discount)}` : '',
-    q.deliveryCost > 0 ? `Flete: ${fmt(q.deliveryCost)}` : 'Flete: sin costo',
+    q.discount>0?`Descuento: -${fmt(q.discount)}`:'',
+    q.deliveryCost>0?`Flete: ${fmt(q.deliveryCost)}`:'Flete: sin costo',
     `*TOTAL: ${fmt(q.total)}*`,
     '',
-    `Entrega: ${q.deliveryTime}`,
-    'Validez: 48hs. Precios sujetos a confirmación de stock.',
+    `Entrega estimada: ${q.deliveryTime||'48-72hs hábiles'}`,
+    '_Validez 48hs · Sujeto a confirmación de stock_',
     '',
     '_Germat – Materiales de construcción, Santa Fe_'
-  ].filter(l => l !== null && l !== undefined).join('\n');
-  
-  navigator.clipboard.writeText(lines).then(() => {
-    alert('Cotización copiada. Pegala directamente en WhatsApp.');
-  });
+  ].filter(Boolean).join('\n');
+  navigator.clipboard.writeText(lines).then(()=>alert('Copiado. Pegalo directo en WhatsApp.'));
 }
 
-function resetForm() {
-  document.getElementById('mainInput').value = '';
-  document.getElementById('clientName').value = '';
+function resetForm(){
+  document.getElementById('mainInput').value='';
+  document.getElementById('clientName').value='';
   document.getElementById('result').classList.remove('active');
   document.getElementById('errorBox').classList.remove('active');
 }

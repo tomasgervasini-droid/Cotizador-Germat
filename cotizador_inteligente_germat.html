@@ -1,0 +1,688 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0e;
+    --bg2: #191917;
+    --bg3: #222220;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #d4a84b;
+    --accent2: #e8c06a;
+    --text: #f0ede6;
+    --text2: #9b9890;
+    --text3: #6a6865;
+    --green: #4caf7d;
+    --red: #e05252;
+    --mono: 'DM Mono', monospace;
+    --head: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--head);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .logo span { color: var(--text2); font-weight: 400; font-size: 12px; display: block; margin-top: 4px; letter-spacing: 0.05em; font-family: var(--mono); }
+
+  .badge { background: var(--bg3); border: 1px solid var(--border2); border-radius: 4px; padding: 4px 10px; font-size: 11px; color: var(--accent); letter-spacing: 0.08em; }
+
+  /* ── TEXTAREA INPUT ── */
+  .input-area {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .input-area:focus-within { border-color: var(--accent); }
+
+  .input-label {
+    padding: 12px 16px 6px;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 4px 16px 14px;
+    resize: none;
+    line-height: 1.6;
+  }
+  textarea::placeholder { color: var(--text3); }
+
+  .input-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg3);
+  }
+
+  .examples {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 10px;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-quote {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-quote:hover { background: var(--accent2); }
+  .btn-quote:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── CLIENT FIELDS ── */
+  .fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .field {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .field:focus-within { border-color: var(--border2); }
+  .field label { display: block; padding: 8px 12px 2px; font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .field input, .field select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 0 12px 8px;
+  }
+  .field select option { background: var(--bg2); }
+
+  /* ── LOADING ── */
+  .loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 40px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 16px;
+  }
+  .loading.active { display: flex; }
+
+  .dots { display: flex; gap: 6px; }
+  .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+  .loading-msg { color: var(--text2); font-size: 12px; letter-spacing: 0.05em; }
+
+  /* ── RESULT ── */
+  .result { display: none; margin-top: 16px; animation: fadeIn 0.4s ease; }
+  .result.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .result-header h3 { font-family: var(--head); font-weight: 700; font-size: 14px; color: var(--text); }
+  .quote-num { font-size: 11px; color: var(--text3); }
+
+  .result-body {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+
+  /* Items table */
+  .items-table { width: 100%; border-collapse: collapse; }
+  .items-table th {
+    text-align: left;
+    padding: 10px 18px;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+    font-weight: 400;
+  }
+  .items-table th:last-child, .items-table td:last-child { text-align: right; }
+  .items-table td {
+    padding: 11px 18px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .items-table tr:last-child td { border-bottom: none; }
+  .item-name { color: var(--text); font-weight: 500; }
+  .item-detail { color: var(--text3); font-size: 11px; }
+  .item-unit { color: var(--text2); }
+  .item-price { color: var(--accent); font-weight: 500; }
+
+  /* Totals */
+  .totals {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border2);
+    background: var(--bg3);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .total-row { display: flex; justify-content: space-between; align-items: center; }
+  .total-label { color: var(--text2); font-size: 11px; letter-spacing: 0.05em; }
+  .total-val { color: var(--text); font-size: 12px; }
+  .total-row.grand { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border2); }
+  .total-row.grand .total-label { color: var(--text); font-size: 13px; font-family: var(--head); font-weight: 700; }
+  .total-row.grand .total-val { color: var(--accent); font-size: 18px; font-family: var(--head); font-weight: 700; }
+
+  /* Info strips */
+  .info-strips {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--border2);
+  }
+  .strip {
+    padding: 12px 16px;
+    border-right: 1px solid var(--border);
+  }
+  .strip:last-child { border-right: none; }
+  .strip-label { font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .strip-val { font-size: 12px; color: var(--text); }
+  .strip-val.ok { color: var(--green); }
+  .strip-val.warn { color: var(--accent); }
+
+  /* Notes */
+  .ai-notes {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .ai-notes strong { color: var(--accent); font-weight: 500; }
+
+  /* Actions */
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-secondary {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    flex: 2;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    padding: 9px;
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--bg);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+
+  /* Error */
+  .error-box {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: rgba(224,82,82,0.08);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 10px;
+    color: var(--red);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .error-box.active { display: block; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* scroll */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div>
+      <div class="logo">GERMAT<span>cotizador inteligente</span></div>
+    </div>
+    <div class="badge">IA · v1.0</div>
+  </div>
+
+  <!-- Client fields -->
+  <div class="fields-row">
+    <div class="field">
+      <label>Cliente</label>
+      <input type="text" id="clientName" placeholder="Nombre o empresa">
+    </div>
+    <div class="field">
+      <label>Tipo de cliente</label>
+      <select id="clientType">
+        <option value="particular">Particular</option>
+        <option value="constructor">Constructor / Albañil</option>
+        <option value="empresa">Empresa / Desarrolladora</option>
+        <option value="revendedor">Revendedor / Corralón</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="fields-row">
+    <div class="field">
+      <label>Zona de entrega</label>
+      <select id="deliveryZone">
+        <option value="santa_fe">Santa Fe capital</option>
+        <option value="area_metro">Area metropolitana</option>
+        <option value="interior">Interior provincia</option>
+        <option value="retira">Retira en depósito</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Urgencia</label>
+      <select id="urgency">
+        <option value="normal">Normal (48-72hs)</option>
+        <option value="urgente">Urgente (24hs)</option>
+        <option value="programada">Programada (+5 días)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Main input -->
+  <div class="input-area">
+    <div class="input-label">Describí lo que necesitás</div>
+    <textarea id="mainInput" placeholder="Ej: necesito 200 bolsas de cemento, 2 toneladas de hierro del 12, malla 15x15 para 300m2 y 50 bloques..."></textarea>
+    <div class="input-actions">
+      <div class="examples">
+        <button class="chip" onclick="setExample(0)">losa 80m²</button>
+        <button class="chip" onclick="setExample(1)">tabiques durlock</button>
+        <button class="chip" onclick="setExample(2)">obra gruesa casa</button>
+        <button class="chip" onclick="setExample(3)">revoque exterior</button>
+      </div>
+      <button class="btn-quote" id="btnQuote" onclick="generateQuote()">Cotizar →</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="loading-msg" id="loadingMsg">Analizando materiales...</div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="result-header">
+      <h3>Cotización preliminar</h3>
+      <div class="quote-num" id="quoteNum"></div>
+    </div>
+    <div class="result-body">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th>Cant.</th>
+            <th>Precio unit.</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <div class="totals" id="totalsArea"></div>
+      <div class="info-strips" id="infoStrips"></div>
+      <div class="ai-notes" id="aiNotes"></div>
+      <div class="result-actions">
+        <button class="btn-secondary" onclick="resetForm()">Nueva cotización</button>
+        <button class="btn-secondary" onclick="copyQuote()">Copiar para WhatsApp</button>
+        <button class="btn-primary" onclick="alert('En la versión completa: envío directo al cliente por WhatsApp.')">Enviar al cliente →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const EXAMPLES = [
+  "Necesito materiales para losa de 80m2: hierro del 10 y del 12, mallas, cemento, arena y grava. También vigas y viguetas.",
+  "Quiero hacer tabiques de durlock en 60m2: placas, perfiles, tornillería y masilla. Trabajo en seco completo.",
+  "Presupuesto obra gruesa para casa 120m2: ladrillos, cemento, cal, arena, hierro del 10 y bloques huecos.",
+  "Revoque exterior 150m2: cemento, cal, arena, malla de revoque y membrana para zócalo."
+];
+
+function setExample(i) {
+  document.getElementById('mainInput').value = EXAMPLES[i];
+}
+
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('es-AR');
+}
+
+function quoteId() {
+  const d = new Date();
+  return `COT-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(Math.random()*900+100)}`;
+}
+
+async function generateQuote() {
+  const input = document.getElementById('mainInput').value.trim();
+  if (!input) { alert('Describí los materiales que necesitás'); return; }
+
+  const clientName = document.getElementById('clientName').value || 'Cliente';
+  const clientType = document.getElementById('clientType').value;
+  const deliveryZone = document.getElementById('deliveryZone').value;
+  const urgency = document.getElementById('urgency').value;
+
+  document.getElementById('btnQuote').disabled = true;
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('errorBox').classList.remove('active');
+
+  const msgs = [
+    'Analizando materiales...',
+    'Calculando cantidades...',
+    'Aplicando descuentos por tipo de cliente...',
+    'Estimando logística...'
+  ];
+  let mi = 0;
+  const msgInterval = setInterval(() => {
+    mi = (mi+1) % msgs.length;
+    document.getElementById('loadingMsg').textContent = msgs[mi];
+  }, 1400);
+
+  const systemPrompt = `Sos el cotizador inteligente de Germat, distribuidora de materiales de construcción en Santa Fe, Argentina. 
+Tu tarea es analizar el pedido del cliente y generar una cotización realista en JSON.
+
+PRECIOS DE REFERENCIA (en pesos argentinos, mayo 2026, ajustar ±15% según contexto):
+- Cemento portland 50kg: $8.500
+- Cal hidratada 25kg: $4.200
+- Arena fina m3: $45.000
+- Arena gruesa m3: $42.000
+- Grava m3: $55.000
+- Ladrillo hueco 18x18x33 c/u: $850
+- Ladrillo común c/u: $420
+- Bloque de hormigón 20x20x40: $1.800
+- Hierro 10mm barra 12m: $28.000
+- Hierro 12mm barra 12m: $38.000
+- Hierro 8mm barra 12m: $18.000
+- Malla sima Q92 2x6m: $22.000
+- Malla sima Q188 2x6m: $35.000
+- Placa durlock 1.2x2.4m estándar: $9.500
+- Perfil montante 70mm x 3m: $2.800
+- Perfil solera 70mm x 3m: $2.400
+- Membrana líquida 20kg: $28.000
+- Imprimante 4L: $6.500
+- Arena fina bolsa 30kg: $1.800
+- Viga pretensada c/u: $12.000
+- Vigueta c/u: $8.500
+- Separadores plásticos bolsa x50: $2.200
+- Alambre negro kg: $4.500
+
+DESCUENTOS POR TIPO:
+- particular: sin descuento
+- constructor: 8%
+- empresa: 15%
+- revendedor: 20%
+
+ENTREGA:
+- retira: sin costo
+- santa_fe: $15.000 fijo
+- area_metro: $25.000 fijo
+- interior: $45.000 fijo
+
+URGENTE: +10% al subtotal si urgency = urgente
+
+Devolvé SOLO un objeto JSON sin markdown ni texto extra, con esta estructura exacta:
+{
+  "items": [
+    {
+      "name": "nombre del producto",
+      "detail": "especificación o nota corta",
+      "qty": número,
+      "unit": "bolsas/m3/barras/placas/etc",
+      "unitPrice": número,
+      "subtotal": número
+    }
+  ],
+  "subtotal": número,
+  "discount": número (monto en $, 0 si no hay),
+  "discountPct": número (porcentaje, 0 si no hay),
+  "urgencySurcharge": número (monto extra si es urgente, 0 si no),
+  "deliveryCost": número,
+  "total": número,
+  "deliveryTime": "texto corto ej: 48-72hs hábiles",
+  "stockAlert": "ok|parcial|consultar",
+  "notes": "observaciones útiles para el cliente, incluyendo si faltó info para cotizar algo, materiales complementarios sugeridos, o advertencias técnicas. Máximo 2 oraciones."
+}`;
+
+  const userMsg = `
+Cliente: ${clientName}
+Tipo: ${clientType}
+Zona: ${deliveryZone}
+Urgencia: ${urgency}
+Pedido: ${input}
+  `.trim();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+
+    clearInterval(msgInterval);
+    const data = await res.json();
+    const raw = data.content?.map(b => b.text || '').join('');
+    
+    // Strip any possible markdown
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    const q = JSON.parse(cleaned);
+
+    renderResult(q, clientName, deliveryZone, urgency);
+
+  } catch(e) {
+    clearInterval(msgInterval);
+    document.getElementById('errorBox').textContent = 'Hubo un error al procesar la cotización. Verificá la conexión y volvé a intentar.';
+    document.getElementById('errorBox').classList.add('active');
+  } finally {
+    document.getElementById('loading').classList.remove('active');
+    document.getElementById('btnQuote').disabled = false;
+  }
+}
+
+function renderResult(q, clientName, deliveryZone, urgency) {
+  document.getElementById('quoteNum').textContent = quoteId() + ' · ' + new Date().toLocaleDateString('es-AR');
+
+  // Items
+  const body = document.getElementById('itemsBody');
+  body.innerHTML = q.items.map(it => `
+    <tr>
+      <td><div class="item-name">${it.name}</div><div class="item-detail">${it.detail || ''}</div></td>
+      <td class="item-unit">${it.qty} ${it.unit}</td>
+      <td class="item-price">${fmt(it.unitPrice)}</td>
+      <td class="item-price">${fmt(it.subtotal)}</td>
+    </tr>
+  `).join('');
+
+  // Totals
+  let totalsHtml = `<div class="total-row"><span class="total-label">Subtotal materiales</span><span class="total-val">${fmt(q.subtotal)}</span></div>`;
+  if (q.discount > 0) totalsHtml += `<div class="total-row"><span class="total-label">Descuento (${q.discountPct}%)</span><span class="total-val" style="color:var(--green)">-${fmt(q.discount)}</span></div>`;
+  if (q.urgencySurcharge > 0) totalsHtml += `<div class="total-row"><span class="total-label">Entrega urgente</span><span class="total-val" style="color:var(--accent)">+${fmt(q.urgencySurcharge)}</span></div>`;
+  if (q.deliveryCost > 0) totalsHtml += `<div class="total-row"><span class="total-label">Flete</span><span class="total-val">${fmt(q.deliveryCost)}</span></div>`;
+  else totalsHtml += `<div class="total-row"><span class="total-label">Flete</span><span class="total-val" style="color:var(--green)">Sin costo</span></div>`;
+  totalsHtml += `<div class="total-row grand"><span class="total-label">TOTAL</span><span class="total-val">${fmt(q.total)}</span></div>`;
+  document.getElementById('totalsArea').innerHTML = totalsHtml;
+
+  // Info strips
+  const stockColor = q.stockAlert === 'ok' ? 'ok' : q.stockAlert === 'parcial' ? 'warn' : 'warn';
+  const stockText = q.stockAlert === 'ok' ? 'Stock disponible' : q.stockAlert === 'parcial' ? 'Stock parcial' : 'Consultar disponib.';
+  document.getElementById('infoStrips').innerHTML = `
+    <div class="strip"><div class="strip-label">Entrega estimada</div><div class="strip-val ${urgency === 'urgente' ? 'warn' : ''}">${q.deliveryTime}</div></div>
+    <div class="strip"><div class="strip-label">Stock</div><div class="strip-val ${stockColor}">${stockText}</div></div>
+    <div class="strip"><div class="strip-label">Validez</div><div class="strip-val">48 horas</div></div>
+  `;
+
+  // Notes
+  if (q.notes) {
+    document.getElementById('aiNotes').innerHTML = `<strong>Nota IA:</strong> ${q.notes}`;
+  }
+
+  // Store for WhatsApp copy
+  window._lastQuote = q;
+  window._lastClient = clientName;
+
+  document.getElementById('result').classList.add('active');
+}
+
+function copyQuote() {
+  const q = window._lastQuote;
+  if (!q) return;
+  const lines = [
+    `*Cotización GERMAT* — ${new Date().toLocaleDateString('es-AR')}`,
+    `Cliente: ${window._lastClient}`,
+    '',
+    '*Materiales:*',
+    ...q.items.map(it => `• ${it.name} ${it.qty} ${it.unit}: ${fmt(it.subtotal)}`),
+    '',
+    q.discount > 0 ? `Descuento: -${fmt(q.discount)}` : '',
+    q.deliveryCost > 0 ? `Flete: ${fmt(q.deliveryCost)}` : 'Flete: sin costo',
+    `*TOTAL: ${fmt(q.total)}*`,
+    '',
+    `Entrega: ${q.deliveryTime}`,
+    'Validez: 48hs. Precios sujetos a confirmación de stock.',
+    '',
+    '_Germat – Materiales de construcción, Santa Fe_'
+  ].filter(l => l !== null && l !== undefined).join('\n');
+  
+  navigator.clipboard.writeText(lines).then(() => {
+    alert('Cotización copiada. Pegala directamente en WhatsApp.');
+  });
+}
+
+function resetForm() {
+  document.getElementById('mainInput').value = '';
+  document.getElementById('clientName').value = '';
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('errorBox').classList.remove('active');
+}
+</script>
+</body>
+</html>
